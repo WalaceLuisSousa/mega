@@ -1,382 +1,182 @@
 
-const API_URL =
-    "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena";
+// ========================================
+// MEGA TRACKER
+// Resultado fixo do concurso 3100
+// ========================================
 
-const CONCURSO_ALVO = 3100;
-const DATA_ALVO = "01/01/2027";
-const INTERVALO_CONSULTA = 60000;
+const CONCURSO = 3100;
+const DATA_SORTEIO = "01/01/2027";
 
+// Dezenas do resultado informado
+const resultadoSorteio = [5, 15, 35, 49, 54, 59];
 
-// ======================================
-// ELEMENTOS HTML
-// ======================================
+document.addEventListener("DOMContentLoaded", () => {
 
-const resultados = document.querySelector("#resultados");
-const statusApi = document.querySelector("#statusApi");
-const mensagem = document.querySelector("#mensagem");
+    // Elementos da página
+    const totalJogos = document.getElementById("totalJogos");
+    const totalSorteados = document.getElementById("totalSorteados");
+    const melhorResultado = document.getElementById("melhorResultado");
 
-const totalJogos = document.querySelector("#totalJogos");
-const totalSorteados = document.querySelector("#totalSorteados");
-const melhorResultado = document.querySelector("#melhorResultado");
+    const concursoNumero = document.getElementById("concursoNumero");
+    const dataSorteio = document.getElementById("dataSorteio");
 
-const contador = document.querySelector("#contador");
-const dezenasSorteadas = document.querySelector("#dezenasSorteadas");
+    const dezenasSorteadas = document.getElementById("dezenasSorteadas");
+    const resultadosContainer = document.getElementById("resultados");
 
-const concursoNumero = document.querySelector("#concursoNumero");
-const dataSorteio = document.querySelector("#dataSorteio");
+    const contador = document.getElementById("contador");
+    const mensagem = document.getElementById("mensagem");
 
+    // ========================================
+    // VALIDAÇÃO DOS DADOS
+    // ========================================
 
-// ======================================
-// ESTADO
-// ======================================
-
-let numerosSorteados = [];
-let ultimoConcursoProcessado = null;
-let consultando = false;
-
-
-// ======================================
-// INICIALIZAÇÃO
-// ======================================
-
-totalJogos.textContent = jogos.length;
-
-concursoNumero.textContent = CONCURSO_ALVO;
-dataSorteio.textContent = "01/01/2027 às 11h";
-
-
-// ======================================
-// FORMATAÇÃO
-// ======================================
-
-function formatarNumero(numero) {
-    return String(numero).padStart(2, "0");
-}
-
-
-// ======================================
-// VALIDAR DEZENAS
-// ======================================
-
-function validarResultado(numeros) {
-
-    if (!Array.isArray(numeros)) {
-        return false;
-    }
-
-    if (numeros.length !== 6) {
-        return false;
-    }
-
-    if (
-        numeros.some(numero =>
-            !Number.isInteger(numero) ||
-            numero < 1 ||
-            numero > 60
-        )
-    ) {
-        return false;
-    }
-
-    if (new Set(numeros).size !== 6) {
-        return false;
-    }
-
-    return true;
-}
-
-
-// ======================================
-// VALIDAR DATA DA APURAÇÃO
-// ======================================
-
-function validarData(data) {
-
-    // Algumas respostas podem não trazer a data.
-    // Nesse caso, a validação do número do concurso continua obrigatória.
-    if (!data) {
-        return true;
-    }
-
-    return data === DATA_ALVO;
-}
-
-
-// ======================================
-// EXIBIR DEZENAS SORTEADAS
-// ======================================
-
-function exibirDezenas() {
-
-    dezenasSorteadas.innerHTML = "";
-
-    numerosSorteados.forEach(numero => {
-
-        const bola = document.createElement("div");
-
-        bola.className = "bola";
-        bola.textContent = formatarNumero(numero);
-
-        dezenasSorteadas.appendChild(bola);
-
-    });
-
-}
-
-
-// ======================================
-// RENDERIZAR OS JOGOS
-// ======================================
-
-function renderizarJogos() {
-
-    resultados.innerHTML = "";
-
-    let melhor = 0;
-
-    const premios = {
-        quadra: 0,
-        quina: 0,
-        sena: 0
-    };
-
-    jogos.forEach(jogo => {
-
-        const acertos = jogo.numeros.filter(numero =>
-            numerosSorteados.includes(numero)
-        ).length;
-
-        melhor = Math.max(melhor, acertos);
-
-        if (numerosSorteados.length === 6) {
-
-            if (acertos === 4) premios.quadra++;
-            if (acertos === 5) premios.quina++;
-            if (acertos === 6) premios.sena++;
-
-        }
-
-        const jogoElement = document.createElement("div");
-
-        jogoElement.className = "jogo";
-
-        if (numerosSorteados.length === 6 && acertos >= 4) {
-            jogoElement.classList.add("premiado");
-        }
-
-        // Informações do jogo
-        const info = document.createElement("div");
-        info.className = "jogo-info";
-
-        const nome = document.createElement("strong");
-        nome.textContent = `Jogo ${jogo.id}`;
-
-        const resultado = document.createElement("span");
-        resultado.className = "acertos";
-
-        resultado.textContent =
-            `${acertos} ${acertos === 1 ? "acerto" : "acertos"}`;
-
-        info.append(nome, resultado);
-
-        // Dezenas
-        const dezenas = document.createElement("div");
-        dezenas.className = "dezenas";
-
-        jogo.numeros.forEach(numero => {
-
-            const bola = document.createElement("div");
-
-            bola.className = "bola";
-            bola.textContent = formatarNumero(numero);
-
-            if (numerosSorteados.includes(numero)) {
-                bola.classList.add("acertou");
-            }
-
-            dezenas.appendChild(bola);
-
-        });
-
-        jogoElement.append(info, dezenas);
-
-        resultados.appendChild(jogoElement);
-
-    });
-
-    melhorResultado.textContent = `${melhor} acertos`;
-
-    if (numerosSorteados.length === 6) {
-
-        mensagem.textContent =
-            `Resultado: ${premios.quadra} quadra(s), ` +
-            `${premios.quina} quina(s) e ` +
-            `${premios.sena} sena(s).`;
-
-    } else {
-
-        mensagem.textContent = "";
-
-    }
-
-}
-
-
-// ======================================
-// ATUALIZAR RESULTADO
-// ======================================
-
-function atualizarResultado(numeros) {
-
-    numerosSorteados = [...numeros].sort((a, b) => a - b);
-
-    contador.textContent = "6 de 6";
-    totalSorteados.textContent = "6/6";
-
-    exibirDezenas();
-    renderizarJogos();
-
-}
-
-
-// ======================================
-// CONSULTAR API
-// ======================================
-
-async function buscarResultadoAutomaticamente() {
-
-    if (consultando) {
+    if (typeof jogos === "undefined" || !Array.isArray(jogos)) {
+        console.error("Erro: jogos.js não foi carregado corretamente.");
         return;
     }
 
-    consultando = true;
+    if (
+        resultadoSorteio.length !== 6 ||
+        resultadoSorteio.some(numero =>
+            !Number.isInteger(numero) || numero < 1 || numero > 60
+        ) ||
+        new Set(resultadoSorteio).size !== 6
+    ) {
+        console.error("Erro: resultado do sorteio inválido.");
+        return;
+    }
 
-    try {
+    // ========================================
+    // INFORMAÇÕES DO CONCURSO
+    // ========================================
 
-        statusApi.textContent =
-            `Consultando concurso ${CONCURSO_ALVO}...`;
+    if (concursoNumero) {
+        concursoNumero.textContent = CONCURSO;
+    }
 
-        const resposta = await fetch(API_URL, {
-            method: "GET",
-            cache: "no-store",
-            headers: {
-                "Accept": "application/json"
-            }
-        });
+    if (dataSorteio) {
+        dataSorteio.textContent = DATA_SORTEIO;
+    }
 
-        if (!resposta.ok) {
-            throw new Error(`Erro HTTP ${resposta.status}`);
-        }
+    // ========================================
+    // EXIBIR DEZENAS SORTEADAS
+    // ========================================
 
-        const dados = await resposta.json();
+    const dezenasOrdenadas = [...resultadoSorteio]
+        .sort((a, b) => a - b);
 
-        const numeroRecebido = Number(dados.numero);
+    if (dezenasSorteadas) {
+        dezenasSorteadas.innerHTML = dezenasOrdenadas
+            .map(numero => `
+                <span class="bola-sorteada">
+                    ${String(numero).padStart(2, "0")}
+                </span>
+            `)
+            .join("");
+    }
 
-        // Impedir que outro concurso seja utilizado
-        if (numeroRecebido < CONCURSO_ALVO) {
+    // ========================================
+    // COMPARAR OS 25 JOGOS
+    // ========================================
 
-            statusApi.textContent =
-                `Concurso atual: ${numeroRecebido}. ` +
-                `Aguardando o concurso ${CONCURSO_ALVO}.`;
+    const resultados = jogos.map(jogo => {
 
-            return;
+        const acertos = jogo.numeros
+            .filter(numero => resultadoSorteio.includes(numero))
+            .sort((a, b) => a - b);
 
-        }
+        return {
+            id: jogo.id,
+            numeros: jogo.numeros,
+            acertos: acertos.length,
+            dezenasAcertadas: acertos
+        };
 
-        if (numeroRecebido > CONCURSO_ALVO) {
+    });
 
-            statusApi.textContent =
-                `Atenção: a API retornou o concurso ${numeroRecebido}. ` +
-                `O resultado não foi aplicado.`;
+    // Ordenar do maior para o menor número de acertos
+    resultados.sort((a, b) =>
+        b.acertos - a.acertos || a.id - b.id
+    );
 
-            return;
+    // ========================================
+    // EXIBIR RESULTADOS
+    // ========================================
 
-        }
+    if (resultadosContainer) {
 
-        // Conferir data, caso a API informe esse campo
-        if (!validarData(dados.dataApuracao)) {
+        resultadosContainer.innerHTML = resultados.map(jogo => {
 
-            statusApi.textContent =
-                "A data informada pela API não corresponde à data esperada.";
+            const numerosHTML = jogo.numeros
+                .map(numero => {
+                    const acertou = jogo.dezenasAcertadas.includes(numero);
 
-            return;
+                    return `
+                        <span class="numero-jogo ${acertou ? "acertou" : ""}">
+                            ${String(numero).padStart(2, "0")}
+                        </span>
+                    `;
+                })
+                .join("");
 
-        }
+            return `
+                <div class="resultado-jogo">
+                    <div class="jogo-cabecalho">
+                        <strong>Jogo ${jogo.id}</strong>
 
-        // Conferir existência das dezenas
-        if (!Array.isArray(dados.listaDezenas)) {
+                        <span class="acertos">
+                            ${jogo.acertos} ${jogo.acertos === 1 ? "acerto" : "acertos"}
+                        </span>
+                    </div>
 
-            statusApi.textContent =
-                "O concurso 3100 foi localizado, mas ainda não possui dezenas.";
+                    <div class="numeros-jogo">
+                        ${numerosHTML}
+                    </div>
+                </div>
+            `;
 
-            return;
-
-        }
-
-        const dezenas = dados.listaDezenas.map(Number);
-
-        if (!validarResultado(dezenas)) {
-
-            statusApi.textContent =
-                "O concurso foi localizado, mas as dezenas são inválidas ou incompletas.";
-
-            return;
-
-        }
-
-        // Evitar processamento repetido
-        if (ultimoConcursoProcessado === CONCURSO_ALVO) {
-
-            statusApi.textContent =
-                `Resultado do concurso ${CONCURSO_ALVO} confirmado.`;
-
-            return;
-
-        }
-
-        // Atualizar os dados
-        ultimoConcursoProcessado = CONCURSO_ALVO;
-
-        atualizarResultado(dezenas);
-
-        statusApi.textContent =
-            `Resultado oficial recebido - Concurso ${CONCURSO_ALVO}.`;
-
-    } catch (erro) {
-
-        console.error("Erro na consulta da API:", erro);
-
-        statusApi.textContent =
-            "Falha na consulta. Uma nova tentativa será realizada.";
-
-    } finally {
-
-        consultando = false;
+        }).join("");
 
     }
 
-}
+    // ========================================
+    // ATUALIZAR INDICADORES
+    // ========================================
 
+    if (totalJogos) {
+        totalJogos.textContent = jogos.length;
+    }
 
-// ======================================
-// MONITORAMENTO AUTOMÁTICO
-// ======================================
+    if (totalSorteados) {
+        totalSorteados.textContent = resultados.length;
+    }
 
-function iniciarConsultaAutomatica() {
+    if (melhorResultado) {
+        melhorResultado.textContent =
+            resultados[0]?.acertos ?? 0;
+    }
 
-    buscarResultadoAutomaticamente();
+    if (contador) {
+        contador.textContent = `${resultados.length} jogos comparados`;
+    }
 
-    setInterval(() => {
-        buscarResultadoAutomaticamente();
-    }, INTERVALO_CONSULTA);
+    if (mensagem) {
+        mensagem.textContent = "Comparação concluída com sucesso!";
+    }
 
-}
+    // ========================================
+    // RESUMO NO CONSOLE
+    // ========================================
 
+    console.log("Mega Tracker iniciado!");
+    console.log("Concurso:", CONCURSO);
+    console.log("Data:", DATA_SORTEIO);
+    console.log("Dezenas sorteadas:", dezenasOrdenadas);
 
-// ======================================
-// INICIALIZAÇÃO FINAL
-// ======================================
+    console.table(resultados.map(jogo => ({
+        Jogo: jogo.id,
+        Acertos: jogo.acertos,
+        DezenasAcertadas: jogo.dezenasAcertadas.join(", ")
+    })));
 
-renderizarJogos();
-
-iniciarConsultaAutomatica();
+});

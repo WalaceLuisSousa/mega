@@ -5,157 +5,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101510">
+    <meta name="theme-color" content="#0b1710">
 
-    <meta
-        name="description"
-        content="Acompanhe os 25 jogos da Mega da Virada e confira seus acertos automaticamente."
-    >
-
-    <title>Mega Tracker | Mega da Virada</title>
+    <title>Mega Tracker | Mega da Virada 2026</title>
 
     <link rel="stylesheet" href="style.css">
 
+    <!-- Carregar os jogos antes do script principal -->
     <script src="jogos.js" defer></script>
     <script src="script.js" defer></script>
 </head>
 
 <body>
 
+    <!-- CABEÇALHO -->
     <header class="header">
 
         <div class="logo">
-            <span class="logo-icon">M</span>
-            <span>MEGA <strong>TRACKER</strong></span>
+
+            <div class="logo-icon">
+                M
+            </div>
+
+            <div>
+                <h1>Mega Tracker</h1>
+                <p>Acompanhe seus jogos</p>
+            </div>
+
         </div>
 
-        <span class="status">
+        <div class="header-status">
             <span class="status-dot"></span>
-            Monitoramento
-        </span>
+            Resultado disponível
+        </div>
 
     </header>
 
+
     <main class="container">
 
+        <!-- APRESENTAÇÃO -->
         <section class="hero">
-            <span class="eyebrow">ACOMPANHAMENTO DE APOSTAS</span>
 
-            <h1>MEGA DA <span>VIRADA</span></h1>
+            <span class="tag">
+                MEGA DA VIRADA 2026
+            </span>
+
+            <h2>
+                Acompanhe seus
+                <span>25 jogos</span>
+            </h2>
 
             <p>
-                Acompanhe seus 25 jogos e descubra quantos números você acertou.
+                Confira o resultado do sorteio e descubra
+                quantos números seus jogos acertaram.
             </p>
+
         </section>
 
 
         <!-- INDICADORES -->
-
         <section class="dashboard">
 
             <div class="stat-card">
+
                 <span>Total de jogos</span>
-                <strong id="totalJogos">25</strong>
+
+                <strong id="totalJogos">
+                    0
+                </strong>
+
+                <small>Jogos cadastrados</small>
+
             </div>
 
-            <div class="stat-card">
-                <span>Números sorteados</span>
-                <strong id="totalSorteados">0/6</strong>
-            </div>
 
             <div class="stat-card">
+
+                <span>Jogos comparados</span>
+
+                <strong id="totalSorteados">
+                    0
+                </strong>
+
+                <small>Jogos analisados</small>
+
+            </div>
+
+
+            <div class="stat-card">
+
                 <span>Melhor resultado</span>
-                <strong id="melhorResultado">0 acertos</strong>
+
+                <strong id="melhorResultado">
+                    0
+                </strong>
+
+                <small>Maior quantidade de acertos</small>
+
             </div>
 
         </section>
 
 
-        <!-- RESULTADO OFICIAL -->
+        <!-- RESULTADO DO SORTEIO -->
+        <section class="draw-card">
 
-        <section class="draw-section">
-
-            <div class="section-heading">
+            <div class="section-header">
 
                 <div>
-                    <span class="eyebrow">RESULTADO OFICIAL</span>
-                    <h2>Números sorteados</h2>
+
+                    <span class="tag">
+                        RESULTADO OFICIAL INFORMADO
+                    </span>
+
+                    <h2>
+                        Dezenas sorteadas
+                    </h2>
+
                 </div>
 
-                <span class="draw-counter" id="contador">
-                    0 de 6
+                <span class="manual-badge">
+                    Concurso 3100
                 </span>
 
             </div>
 
-            <div class="concurso-info">
-                <p>
-                    Concurso:
-                    <strong id="concursoNumero">3100</strong>
-                </p>
 
-                <p>
-                    Sorteio previsto:
-                    <strong id="dataSorteio">01/01/2027 às 11h</strong>
-                </p>
-            </div>
+            <div class="draw-info">
 
-            <div class="api-status">
-                <span class="status-dot"></span>
+                <div>
 
-                <p id="statusApi" aria-live="polite">
-                    Aguardando resultado do concurso 3100...
-                </p>
-            </div>
+                    <span>Concurso</span>
 
-            <div class="dezenas sorteadas" id="dezenasSorteadas">
+                    <strong id="concursoNumero">
+                        3100
+                    </strong>
 
-                <div class="bola">--</div>
-                <div class="bola">--</div>
-                <div class="bola">--</div>
-                <div class="bola">--</div>
-                <div class="bola">--</div>
-                <div class="bola">--</div>
+                </div>
+
+
+                <div>
+
+                    <span>Data do sorteio</span>
+
+                    <strong id="dataSorteio">
+                        01/01/2027
+                    </strong>
+
+                </div>
 
             </div>
 
-            <p id="mensagem" class="message" aria-live="polite"></p>
+
+            <!-- NÚMEROS SORTEADOS -->
+            <div
+                class="draw-numbers"
+                id="dezenasSorteadas"
+                aria-label="Dezenas sorteadas"
+            >
+
+                <span>--</span>
+                <span>--</span>
+                <span>--</span>
+                <span>--</span>
+                <span>--</span>
+                <span>--</span>
+
+            </div>
+
+
+            <p
+                id="mensagem"
+                class="message"
+                role="status"
+                aria-live="polite"
+            >
+                Carregando comparação dos jogos...
+            </p>
 
         </section>
 
 
-        <!-- JOGOS -->
-
+        <!-- RESULTADOS DOS JOGOS -->
         <section class="results-section">
 
-            <div class="section-heading">
+            <div class="section-header">
 
                 <div>
-                    <span class="eyebrow">SUAS APOSTAS</span>
-                    <h2>Todos os jogos</h2>
+
+                    <span class="tag">
+                        DESEMPENHO
+                    </span>
+
+                    <h2>
+                        Resultados dos jogos
+                    </h2>
+
                 </div>
 
-                <span class="total-label">
-                    25 jogos cadastrados
+                <span
+                    id="contador"
+                    class="result-counter"
+                >
+                    25 jogos
                 </span>
 
             </div>
 
-            <div id="resultados" class="volantes-container"></div>
+
+            <!-- LEGENDA -->
+            <div class="legend">
+
+                <div class="legend-item">
+
+                    <span class="legend-ball"></span>
+
+                    <span>Número acertado</span>
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span class="legend-ball inactive"></span>
+
+                    <span>Número não acertado</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- LISTA DINÂMICA -->
+            <div
+                id="resultados"
+                class="results-list"
+            >
+
+                <div class="empty-state">
+
+                    <span>🎯</span>
+
+                    <h3>
+                        Carregando jogos
+                    </h3>
+
+                    <p>
+                        Aguarde enquanto os 25 jogos são comparados.
+                    </p>
+
+                </div>
+
+            </div>
 
         </section>
+
+
+        <!-- RODAPÉ -->
+        <footer class="footer">
+
+            <div>
+
+                <strong>Mega Tracker</strong>
+
+                <p>
+                    Acompanhamento dos jogos da Mega da Virada.
+                </p>
+
+            </div>
+
+            <span>
+                © 2027 Mega Tracker
+            </span>
+
+        </footer>
 
     </main>
 
-
-    <footer>
-
-        <p>MEGA TRACKER · MEGA DA VIRADA</p>
-
-        <span>Projeto independente, sem vínculo com a CAIXA.</span>
-        <span>Resultados sujeitos à confirmação oficial.</span>
-
-    </footer>
-
 </body>
+
 </html>
